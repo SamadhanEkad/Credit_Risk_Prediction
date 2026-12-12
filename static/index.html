@@ -3,107 +3,122 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Credit Risk Check</title>
+<title>RiskLens · Loan default check</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="blob b1"></div><div class="blob b2"></div>
+<div class="app" id="app">
 
-<header class="top">
-  <h1>Credit risk check</h1>
-  <p>Enter the applicant's details. The model estimates how likely the loan is to default.</p>
-  <span id="status" class="pill wait"><i></i><b>Connecting to server…</b></span>
-</header>
+  <aside class="brand" id="brand">
+    <i class="orb o1"></i><i class="orb o2"></i>
+    <svg class="rings" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="120"/><circle cx="200" cy="200" r="170"/><circle cx="200" cy="200" r="195"/></svg>
 
-<main class="layout">
-  <form id="form" class="panel" novalidate>
-    <fieldset>
-      <legend>About the applicant</legend>
-      <label>Age
-        <input type="number" name="person_age" min="18" max="100" placeholder="e.g. 29" required>
-      </label>
-      <label>Yearly income ($)
-        <input type="number" name="person_income" min="1" placeholder="e.g. 55000" required>
-      </label>
-      <label>Home ownership
-        <select name="person_home_ownership" required>
-          <option value="RENT">Rent</option><option value="OWN">Own</option>
-          <option value="MORTGAGE">Mortgage</option><option value="OTHER">Other</option>
-        </select>
-      </label>
-      <label>Years employed
-        <input type="number" name="person_emp_length" min="0" step="0.5" placeholder="e.g. 4" required>
-      </label>
-    </fieldset>
+    <div class="top">
+      <div class="logo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 4a12 12 0 0 1 12 12" stroke="#FF8A7A" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="16" cy="16" r="3.5" fill="currentColor"/></svg>RiskLens</div>
+      <h1>Know the risk before you lend.</h1>
+      <p class="lede">Answer three short sections and the model estimates the chance this loan defaults.</p>
+    </div>
 
-    <fieldset>
-      <legend>About the loan</legend>
-      <label>Purpose
-        <select name="loan_intent" required>
-          <option value="PERSONAL">Personal</option><option value="EDUCATION">Education</option>
-          <option value="MEDICAL">Medical</option><option value="VENTURE">Venture</option>
-          <option value="HOMEIMPROVEMENT">Home improvement</option>
-          <option value="DEBTCONSOLIDATION">Debt consolidation</option>
-        </select>
-      </label>
-      <label>Loan amount ($)
-        <input type="number" name="loan_amnt" min="1" placeholder="e.g. 10000" required>
-      </label>
-      <label>Interest rate (%)
-        <input type="number" name="loan_int_rate" min="0" step="0.01" placeholder="e.g. 11.5" required>
-      </label>
-      <label>Loan as share of income
-        <input type="text" id="pct" name="loan_percent_income" value="—" readonly tabindex="-1">
-      </label>
-      <div class="field full">
-        <span>Loan grade</span>
-        <div class="chips" id="grades" role="radiogroup" aria-label="Loan grade"></div>
-        <input type="hidden" name="loan_grade" value="B">
+    <div class="sum">
+      <div class="row"><span>Income</span><b id="sIncome">—</b></div>
+      <div class="row"><span>Loan</span><b id="sLoan">—</b></div>
+      <div class="row"><span>Purpose</span><b id="sPurpose">Personal</b></div>
+      <div class="row"><span>Grade</span><b id="sGrade">B</b></div>
+      <div class="ratio">
+        <div class="rt"><span>Loan vs yearly income</span><b id="sRatio">—</b></div>
+        <div class="bar"><i id="rBar"></i></div>
       </div>
-    </fieldset>
+    </div>
 
-    <fieldset>
-      <legend>Credit history</legend>
-      <label>Length of history (years)
-        <input type="number" name="cb_person_cred_hist_length" min="0" placeholder="e.g. 5" required>
-      </label>
-      <div class="field">
-        <span>Previous default on file</span>
-        <div class="seg" id="seg">
-          <button type="button" data-v="N" class="on">No</button>
-          <button type="button" data-v="Y">Yes</button>
-          <u></u>
+    <span id="status" class="pill wait"><i></i><b>Waking up server…</b></span>
+  </aside>
+
+  <main class="work">
+    <nav class="tabs" id="tabs" aria-label="Steps">
+      <button type="button" class="on">Applicant</button>
+      <button type="button">Loan</button>
+      <button type="button">History</button>
+    </nav>
+
+    <form id="form" novalidate>
+      <section class="step on">
+        <header><h2>About the applicant</h2><p>Basic details about who is borrowing.</p></header>
+        <div class="grid">
+          <label>Age<input type="number" name="person_age" min="18" max="100" placeholder="29" inputmode="numeric" required></label>
+          <label>Yearly income ($)<input type="number" name="person_income" min="1" placeholder="55000" inputmode="numeric" required></label>
+          <label>Home ownership
+            <select name="person_home_ownership">
+              <option value="RENT">Rent</option><option value="OWN">Own</option>
+              <option value="MORTGAGE">Mortgage</option><option value="OTHER">Other</option>
+            </select>
+          </label>
+          <label>Years employed<input type="number" name="person_emp_length" min="0" step="0.5" placeholder="4" inputmode="decimal" required></label>
+        </div>
+      </section>
+
+      <section class="step">
+        <header><h2>About the loan</h2><p>What is being borrowed, and on what terms.</p></header>
+        <div class="grid">
+          <label>Purpose
+            <select name="loan_intent">
+              <option value="PERSONAL">Personal</option><option value="EDUCATION">Education</option>
+              <option value="MEDICAL">Medical</option><option value="VENTURE">Venture</option>
+              <option value="HOMEIMPROVEMENT">Home improvement</option>
+              <option value="DEBTCONSOLIDATION">Debt consolidation</option>
+            </select>
+          </label>
+          <label>Loan amount ($)<input type="number" name="loan_amnt" min="1" placeholder="10000" inputmode="numeric" required></label>
+          <label>Interest rate (%)<input type="number" name="loan_int_rate" min="0" step="0.01" placeholder="11.5" inputmode="decimal" required></label>
+          <div class="field"><span>Loan grade</span><div class="chips" id="grades"></div></div>
+        </div>
+        <input type="hidden" name="loan_grade" value="B">
+        <input type="hidden" name="loan_percent_income" value="0">
+      </section>
+
+      <section class="step">
+        <header><h2>Credit history</h2><p>How long they have borrowed, and how it went.</p></header>
+        <div class="grid">
+          <label>History length (years)<input type="number" name="cb_person_cred_hist_length" min="0" placeholder="5" inputmode="numeric" required></label>
+          <div class="field full"><span>Previous default on file</span>
+            <div class="opts" id="opts">
+              <button type="button" class="on" data-v="N"><b>No</b><small>Never defaulted</small></button>
+              <button type="button" data-v="Y"><b>Yes</b><small>Has defaulted before</small></button>
+            </div>
+          </div>
         </div>
         <input type="hidden" name="cb_person_default_on_file" value="N">
-      </div>
-    </fieldset>
+      </section>
+    </form>
 
     <p id="error" class="error" role="alert" hidden></p>
-    <button id="go" class="go" type="submit"><span>Check risk</span></button>
-  </form>
+    <div class="nav" id="nav">
+      <button type="button" class="ghost" id="back" disabled>Back</button>
+      <button type="button" class="primary" id="next"><span>Continue</span></button>
+    </div>
 
-  <aside class="panel result" id="result" aria-live="polite">
-    <svg viewBox="0 0 200 118" class="gauge" role="img" aria-label="Default probability gauge">
-      <defs>
-        <linearGradient id="g" x1="0" x2="1">
-          <stop offset="0" stop-color="#2fb67c"/><stop offset=".5" stop-color="#f2b53a"/><stop offset="1" stop-color="#e5484d"/>
-        </linearGradient>
-      </defs>
-      <path d="M20 100 A80 80 0 0 1 180 100" class="track"/>
-      <path id="arc" d="M20 100 A80 80 0 0 1 180 100" class="fill"/>
-      <g id="thr"><line x1="100" y1="12" x2="100" y2="30"/></g>
-      <g id="needle"><line x1="100" y1="100" x2="100" y2="34"/><circle cx="100" cy="100" r="6"/></g>
-    </svg>
-    <div class="num"><span id="pctNum">0</span><small>%</small></div>
-    <p class="label">chance of default</p>
-    <div id="badge" class="badge idle">Waiting for details</div>
-    <p id="note" class="note">Fill in the form and choose <em>Check risk</em> to see the result.</p>
-    <p id="thrNote" class="thr" hidden></p>
-  </aside>
-</main>
+    <section class="result" id="result" hidden aria-live="polite">
+      <div class="ringwrap">
+        <svg viewBox="0 0 220 220" class="ring">
+          <circle cx="110" cy="110" r="92" class="rtrack"/>
+          <circle cx="110" cy="110" r="92" class="rfill" id="rfill"/>
+          <g id="thr"><line x1="192" y1="110" x2="216" y2="110"/></g>
+        </svg>
+        <div class="rnum"><span id="pctNum">0</span><small>%</small><em>chance of default</em></div>
+      </div>
+      <div id="badge" class="badge">—</div>
+      <p id="note" class="note"></p>
+      <div class="facts" id="facts"></div>
+      <div class="nav">
+        <button type="button" class="ghost" id="edit">Edit details</button>
+        <button type="button" class="primary" id="reset"><span>New check</span></button>
+      </div>
+    </section>
+  </main>
+</div>
 <script src="script.js"></script>
 </body>
 </html>

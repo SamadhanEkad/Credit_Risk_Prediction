@@ -9,8 +9,8 @@ A trained machine learning model returns the default probability in seconds, wit
 
 <br>
 
-[![Live Demo](https://img.shields.io/badge/🚀%20Live%20Demo-Open%20the%20App-1F2FB8?style=for-the-badge)](https://YOUR-APP-NAME.onrender.com/)
-[![API Docs](https://img.shields.io/badge/📘%20API%20Docs-Swagger%20UI-009688?style=for-the-badge)](https://YOUR-APP-NAME.onrender.com/docs)
+[![Live Demo](https://img.shields.io/badge/🚀%20Live%20Demo-Open%20the%20App-1F2FB8?style=for-the-badge)](https://credit-risk-prediction-1-xw6h.onrender.com)
+[![API Docs](https://img.shields.io/badge/📘%20API%20Docs-Swagger%20UI-009688?style=for-the-badge)](https://credit-risk-prediction-1-xw6h.onrender.com/docs)
 
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -32,13 +32,13 @@ A trained machine learning model returns the default probability in seconds, wit
 
 | | Link |
 |---|---|
-| **🖥️ App (frontend + API)** | https://YOUR-APP-NAME.onrender.com/ |
-| **📘 API documentation** | https://YOUR-APP-NAME.onrender.com/docs |
-| **❤️ Health check** | https://YOUR-APP-NAME.onrender.com/health |
+| **🖥️ App (frontend + API)** | https://credit-risk-prediction-1-xw6h.onrender.com/ |
+| **📘 API documentation** | https://credit-risk-prediction-1-xw6h.onrender.com/docs |
+| **❤️ Health check** | https://credit-risk-prediction-1-xw6h.onrender.com/health |
 
 > ⏳ **First visit may be slow.** The app runs on a free server that sleeps when idle, so the first prediction can take 30 to 50 seconds. After that it is fast.
 
-> 🔗 Replace `YOUR-APP-NAME` with your real Render service name.
+
 
 ---
 

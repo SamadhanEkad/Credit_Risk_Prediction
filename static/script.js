@@ -1,5 +1,5 @@
 // ⚠️ After deploying your API on Render, paste its URL here (no trailing slash).
-const API_URL = "https://YOUR-API-NAME.onrender.com";
+const API_URL = "https://credit-risk-prediction-1-xw6h.onrender.com";
 
 const $ = (s) => document.querySelector(s);
 const form = $("#form");

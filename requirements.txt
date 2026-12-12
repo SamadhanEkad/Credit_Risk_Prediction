@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+pydantic
+numpy
+pandas
+joblib
+scikit-learn
+# Add xgboost / lightgbm / catboost here if your model uses them
+# IMPORTANT: pin scikit-learn (and any other model library) to the SAME version you trained with, e.g. scikit-learn==1.5.2

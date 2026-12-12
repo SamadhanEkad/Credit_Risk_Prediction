@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Risk Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+
+<header class="top">
+  <h1>Credit risk check</h1>
+  <p>Enter the applicant's details. The model estimates how likely the loan is to default.</p>
+  <span id="status" class="pill wait"><i></i><b>Connecting to server…</b></span>
+</header>
+
+<main class="layout">
+  <form id="form" class="panel" novalidate>
+    <fieldset>
+      <legend>About the applicant</legend>
+      <label>Age
+        <input type="number" name="person_age" min="18" max="100" placeholder="e.g. 29" required>
+      </label>
+      <label>Yearly income ($)
+        <input type="number" name="person_income" min="1" placeholder="e.g. 55000" required>
+      </label>
+      <label>Home ownership
+        <select name="person_home_ownership" required>
+          <option value="RENT">Rent</option><option value="OWN">Own</option>
+          <option value="MORTGAGE">Mortgage</option><option value="OTHER">Other</option>
+        </select>
+      </label>
+      <label>Years employed
+        <input type="number" name="person_emp_length" min="0" step="0.5" placeholder="e.g. 4" required>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>About the loan</legend>
+      <label>Purpose
+        <select name="loan_intent" required>
+          <option value="PERSONAL">Personal</option><option value="EDUCATION">Education</option>
+          <option value="MEDICAL">Medical</option><option value="VENTURE">Venture</option>
+          <option value="HOMEIMPROVEMENT">Home improvement</option>
+          <option value="DEBTCONSOLIDATION">Debt consolidation</option>
+        </select>
+      </label>
+      <label>Loan amount ($)
+        <input type="number" name="loan_amnt" min="1" placeholder="e.g. 10000" required>
+      </label>
+      <label>Interest rate (%)
+        <input type="number" name="loan_int_rate" min="0" step="0.01" placeholder="e.g. 11.5" required>
+      </label>
+      <label>Loan as share of income
+        <input type="text" id="pct" name="loan_percent_income" value="—" readonly tabindex="-1">
+      </label>
+      <div class="field full">
+        <span>Loan grade</span>
+        <div class="chips" id="grades" role="radiogroup" aria-label="Loan grade"></div>
+        <input type="hidden" name="loan_grade" value="B">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Credit history</legend>
+      <label>Length of history (years)
+        <input type="number" name="cb_person_cred_hist_length" min="0" placeholder="e.g. 5" required>
+      </label>
+      <div class="field">
+        <span>Previous default on file</span>
+        <div class="seg" id="seg">
+          <button type="button" data-v="N" class="on">No</button>
+          <button type="button" data-v="Y">Yes</button>
+          <u></u>
+        </div>
+        <input type="hidden" name="cb_person_default_on_file" value="N">
+      </div>
+    </fieldset>
+
+    <p id="error" class="error" role="alert" hidden></p>
+    <button id="go" class="go" type="submit"><span>Check risk</span></button>
+  </form>
+
+  <aside class="panel result" id="result" aria-live="polite">
+    <svg viewBox="0 0 200 118" class="gauge" role="img" aria-label="Default probability gauge">
+      <defs>
+        <linearGradient id="g" x1="0" x2="1">
+          <stop offset="0" stop-color="#2fb67c"/><stop offset=".5" stop-color="#f2b53a"/><stop offset="1" stop-color="#e5484d"/>
+        </linearGradient>
+      </defs>
+      <path d="M20 100 A80 80 0 0 1 180 100" class="track"/>
+      <path id="arc" d="M20 100 A80 80 0 0 1 180 100" class="fill"/>
+      <g id="thr"><line x1="100" y1="12" x2="100" y2="30"/></g>
+      <g id="needle"><line x1="100" y1="100" x2="100" y2="34"/><circle cx="100" cy="100" r="6"/></g>
+    </svg>
+    <div class="num"><span id="pctNum">0</span><small>%</small></div>
+    <p class="label">chance of default</p>
+    <div id="badge" class="badge idle">Waiting for details</div>
+    <p id="note" class="note">Fill in the form and choose <em>Check risk</em> to see the result.</p>
+    <p id="thrNote" class="thr" hidden></p>
+  </aside>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

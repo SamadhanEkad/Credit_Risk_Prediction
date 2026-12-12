@@ -18,7 +18,7 @@
     <svg class="rings" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="120"/><circle cx="200" cy="200" r="170"/><circle cx="200" cy="200" r="195"/></svg>
 
     <div class="top">
-      <div class="logo"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 4a12 12 0 0 1 12 12" stroke="#FF8A7A" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="16" cy="16" r="3.5" fill="currentColor"/></svg>RiskLens</div>
+      <div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C8BFF"/><stop offset="1" stop-color="#3547F0"/></linearGradient></defs><rect width="40" height="40" rx="12" fill="url(#lg)"/><path d="M12.5 26.5a10 10 0 1 1 15 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M20 20l5-7" stroke="#FF8A7A" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="2.6" fill="#fff"/></svg><span>RiskLens</span></div>
       <h1>Know the risk before you lend.</h1>
       <p class="lede">Answer three short sections and the model estimates the chance this loan defaults.</p>
     </div>
@@ -34,7 +34,7 @@
       </div>
     </div>
 
-    <span id="status" class="pill wait"><i></i><b>Waking up server…</b></span>
+    <div class="foot"><span id="status" class="pill wait"><i></i><b>Waking up server…</b></span><small>Model estimate only. Not a credit decision.</small></div>
   </aside>
 
   <main class="work">
@@ -48,15 +48,15 @@
       <section class="step on">
         <header><h2>About the applicant</h2><p>Basic details about who is borrowing.</p></header>
         <div class="grid">
-          <label>Age<input type="number" name="person_age" min="18" max="100" placeholder="29" inputmode="numeric" required></label>
-          <label>Yearly income ($)<input type="number" name="person_income" min="1" placeholder="55000" inputmode="numeric" required></label>
+          <label>Age<div class="inp sfx"><input type="number" name="person_age" min="18" max="100" placeholder="29" inputmode="numeric" required><em>yrs</em></div></label>
+          <label>Yearly income<div class="inp"><em>$</em><input type="number" name="person_income" min="1" placeholder="55000" inputmode="numeric" required></div></label>
           <label>Home ownership
             <select name="person_home_ownership">
               <option value="RENT">Rent</option><option value="OWN">Own</option>
               <option value="MORTGAGE">Mortgage</option><option value="OTHER">Other</option>
             </select>
           </label>
-          <label>Years employed<input type="number" name="person_emp_length" min="0" step="0.5" placeholder="4" inputmode="decimal" required></label>
+          <label>Years employed<div class="inp sfx"><input type="number" name="person_emp_length" min="0" step="0.5" placeholder="4" inputmode="decimal" required><em>yrs</em></div></label>
         </div>
       </section>
 
@@ -71,8 +71,8 @@
               <option value="DEBTCONSOLIDATION">Debt consolidation</option>
             </select>
           </label>
-          <label>Loan amount ($)<input type="number" name="loan_amnt" min="1" placeholder="10000" inputmode="numeric" required></label>
-          <label>Interest rate (%)<input type="number" name="loan_int_rate" min="0" step="0.01" placeholder="11.5" inputmode="decimal" required></label>
+          <label>Loan amount<div class="inp"><em>$</em><input type="number" name="loan_amnt" min="1" placeholder="10000" inputmode="numeric" required></div></label>
+          <label>Interest rate<div class="inp sfx"><input type="number" name="loan_int_rate" min="0" step="0.01" placeholder="11.5" inputmode="decimal" required><em>%</em></div></label>
           <div class="field"><span>Loan grade</span><div class="chips" id="grades"></div></div>
         </div>
         <input type="hidden" name="loan_grade" value="B">
@@ -82,7 +82,7 @@
       <section class="step">
         <header><h2>Credit history</h2><p>How long they have borrowed, and how it went.</p></header>
         <div class="grid">
-          <label>History length (years)<input type="number" name="cb_person_cred_hist_length" min="0" placeholder="5" inputmode="numeric" required></label>
+          <label>History length<div class="inp sfx"><input type="number" name="cb_person_cred_hist_length" min="0" placeholder="5" inputmode="numeric" required><em>yrs</em></div></label>
           <div class="field full"><span>Previous default on file</span>
             <div class="opts" id="opts">
               <button type="button" class="on" data-v="N"><b>No</b><small>Never defaulted</small></button>
@@ -100,9 +100,24 @@
       <button type="button" class="primary" id="next"><span>Continue</span></button>
     </div>
 
+    <section class="scan" id="scan" hidden aria-live="polite">
+      <div class="radar">
+        <svg viewBox="0 0 160 160" aria-hidden="true"><circle class="rg" cx="80" cy="80" r="70"/><circle class="arc" cx="80" cy="80" r="70"/></svg>
+        <div class="core"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 46a24 24 0 1 1 36 0" fill="none" stroke="#D5DAF5" stroke-width="6" stroke-linecap="round"/><g class="needle"><path d="M32 30V12" stroke="#3547F0" stroke-width="4" stroke-linecap="round"/></g><circle cx="32" cy="30" r="5" fill="#3547F0"/></svg></div>
+      </div>
+      <h2>Analysing application</h2>
+      <ul class="tasks" id="tasks">
+        <li>Reading applicant details</li>
+        <li>Weighing loan terms</li>
+        <li>Checking credit history</li>
+        <li>Calculating default probability</li>
+      </ul>
+      <div class="sbar"><i id="sbar"></i></div>
+    </section>
+
     <section class="result" id="result" hidden aria-live="polite">
       <div class="ringwrap">
-        <svg viewBox="0 0 220 220" class="ring">
+        <svg viewBox="0 0 220 220" class="ring"><defs><linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#0EA5A4"/></linearGradient><linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9B5B"/><stop offset="1" stop-color="#F0524F"/></linearGradient></defs>
           <circle cx="110" cy="110" r="92" class="rtrack"/>
           <circle cx="110" cy="110" r="92" class="rfill" id="rfill"/>
           <g id="thr"><line x1="192" y1="110" x2="216" y2="110"/></g>

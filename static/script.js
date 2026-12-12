@@ -108,9 +108,47 @@ function setStatus(cls, text) { status.className = "pill " + cls; status.querySe
   catch { setStatus("err", "Server unreachable"); }
 })();
 
-/* ---------- submit ---------- */
+/* ---------- submit + analysis animation ---------- */
+let scanId = 0, busy = false;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const hideForm = (v) => ["#form", "#tabs", "#nav"].forEach((s) => ($(s).hidden = v));
+
+function animateScan() {
+  const id = ++scanId, lis = [...document.querySelectorAll("#tasks li")];
+  lis.forEach((l) => (l.className = ""));
+  $("#sbar").style.transitionDuration = "0s"; $("#sbar").style.width = "0";
+  document.querySelectorAll("#form,#tabs,#nav").forEach((e) => e.classList.add("out"));
+  $("#brand").classList.add("busy");
+  return new Promise((res) => {
+    setTimeout(() => {
+      if (id !== scanId) return;
+      hideForm(true); $("#scan").hidden = false;
+      lis[0].className = "act";
+      setTimeout(() => { $("#sbar").style.transitionDuration = "2.6s"; $("#sbar").style.width = "92%"; }, 30);
+      lis.forEach((li, i) => i && setTimeout(() => {
+        if (id !== scanId) return;
+        lis[i - 1].className = "done"; li.className = "act";
+      }, i * 650));
+      setTimeout(res, 2700);
+    }, 380);
+  });
+}
+async function finishScan() {
+  document.querySelectorAll("#tasks li").forEach((l) => (l.className = "done"));
+  $("#sbar").style.transitionDuration = ".4s"; $("#sbar").style.width = "100%";
+  await sleep(650);
+}
+function restoreForm() {
+  scanId++;
+  $("#scan").hidden = true; $("#result").hidden = true;
+  hideForm(false);
+  document.querySelectorAll(".out").forEach((e) => e.classList.remove("out"));
+  $("#brand").className = "brand";
+  $("#result").className = "result";
+}
+
 async function submit() {
-  const btn = $("#next");
+  if (busy) return;
   const payload = {
     person_age: parseInt(num("person_age")),
     person_income: parseFloat(num("person_income")),
@@ -124,20 +162,24 @@ async function submit() {
     cb_person_default_on_file: num("cb_person_default_on_file"),
     cb_person_cred_hist_length: parseInt(num("cb_person_cred_hist_length")),
   };
-  btn.disabled = true; btn.classList.add("loading");
+  busy = true;
   try {
-    const res = await fetch(API_URL + "/predict", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
-    });
+    const [res] = await Promise.all([
+      fetch(API_URL + "/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
+      animateScan(),
+    ]);
     if (!res.ok) throw new Error("Server returned " + res.status);
     const d = await res.json();
+    await finishScan();
+    $("#scan").hidden = true;
     setStatus("ok", "Server ready");
     showResult(d.default_probablity ?? d.default_probability, d.Result, d.threshold, payload);
   } catch (x) {
+    restoreForm();
     $("#error").textContent = "Could not get a prediction (" + x.message + "). The server may be waking up; try again in a few seconds.";
     $("#error").hidden = false;
     setStatus("err", "Request failed");
-  } finally { btn.disabled = false; btn.classList.remove("loading"); }
+  } finally { busy = false; }
 }
 
 /* ---------- result ---------- */
@@ -146,6 +188,7 @@ function showResult(prob, label, thr, p) {
   $("#form").hidden = $("#tabs").hidden = $("#nav").hidden = true;
   $("#result").hidden = false;
   $("#brand").className = "brand " + (high ? "risk" : "safe");
+  $("#result").className = "result " + (high ? "risk" : "safe");
 
   const fill = $("#rfill");
   fill.classList.toggle("risk", high);
@@ -165,7 +208,8 @@ function showResult(prob, label, thr, p) {
 
   const b = $("#badge");
   b.className = "badge" + (high ? " risk" : "");
-  b.textContent = high ? "High risk" : "Low risk";
+  const ic = high ? '<path d="M12 8v5m0 3.5v.01M10.3 3.9L2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>' : '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>` + (high ? "High risk" : "Low risk");
   $("#note").textContent = (high
     ? "This loan is likely to default. Consider a smaller amount, a shorter term, or further review."
     : "This loan looks safe to approve based on the model's estimate.") +
@@ -179,11 +223,7 @@ function showResult(prob, label, thr, p) {
   ];
   $("#facts").innerHTML = facts.map(([k, v], i) => `<div style="animation-delay:${0.5 + i * 0.08}s"><b>${v}</b>${k}</div>`).join("");
 }
-function leaveResult() {
-  $("#result").hidden = true;
-  $("#form").hidden = $("#tabs").hidden = $("#nav").hidden = false;
-  $("#brand").className = "brand";
-}
+function leaveResult() { restoreForm(); }
 $("#edit").onclick = () => { leaveResult(); go(0); };
 $("#reset").onclick = () => { leaveResult(); form.reset(); form.loan_grade.value = "B"; form.cb_person_default_on_file.value = "N";
   document.querySelectorAll("#grades button").forEach((x, k) => x.classList.toggle("on", k === 1));

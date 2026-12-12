@@ -13,7 +13,7 @@ ml_model = {}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     ml_model["model"] = joblib.load(BASE_DIR / "credit_risk_model.pkl")
-    ml_model["threshold"] = float(joblib.load(BASE_DIR / "best_threshold.pkl"))
+    ml_model["threshold"] = 0.5
     yield
     ml_model.clear()
 
